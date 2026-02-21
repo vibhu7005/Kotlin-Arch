@@ -1,5 +1,5 @@
 package com.example.general.domain
 
 interface PokemonRepository {
-    fun fetchPokemonList() : Result<List<Pokemon>>
+    suspend fun fetchPokemonList(query : Int, limit : Int) : Result<List<Pokemon>>
 }

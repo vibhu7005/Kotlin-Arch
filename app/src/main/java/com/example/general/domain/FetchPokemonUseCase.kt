@@ -1,5 +1,7 @@
 package com.example.general.domain
 
+import retrofit2.http.Query
+
 class FetchPokemonUseCase(private val repo : PokemonRepository) {
-    operator fun invoke() : Result<List<Pokemon>> = repo.fetchPokemonList()
+    suspend operator fun invoke(query: Int, limit : Int) : Result<List<Pokemon>> = repo.fetchPokemonList(query, limit)
 }
