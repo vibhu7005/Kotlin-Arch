@@ -5,7 +5,7 @@ import com.example.general.domain.PokemonRepository
 
 class PokemonRepositoryImpl(private val apiService: ApiService) : PokemonRepository {
 
-    override suspend fun fetchPokemonList(query : Int, limit : Int): Result<List<Pokemon>> = runCatching {
-        apiService.fetchPokemonList(query, limit).results.map { it.toPokemon() }
+    override suspend fun fetchPokemonList(): Result<List<Pokemon>> = runCatching {
+        apiService.fetchPokemonList().results.map { it.toPokemon() }
     }
 }

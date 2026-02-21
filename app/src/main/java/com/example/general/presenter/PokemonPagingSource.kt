@@ -13,7 +13,7 @@ class PokemonPagingSource(
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Pokemon> {
         val offset = params.key ?: 0 // Start at 0 if no key
         return try {
-            val response = apiService.fetchPokemonList(offset = offset, limit = limit)
+            val response = apiService.fetchPokemonList()
             val data = response.results.map { it.toPokemon() }
 
             LoadResult.Page(

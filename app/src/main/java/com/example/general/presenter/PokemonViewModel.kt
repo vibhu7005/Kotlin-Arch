@@ -14,11 +14,6 @@ import kotlinx.coroutines.launch
 
 class PokemonViewModel(private val fetchPokemonUseCase: FetchPokemonUseCase) : ViewModel() {
 
-    val pagingDataFlow = Pager(
-        config = PagingConfig(pageSize = 45, enablePlaceholders = false)
-    ) {
-        PokemonPagingSource(apiService, 45)
-    }.flow.cachedIn(viewModelScope)
     private val _uiState = MutableStateFlow<PokemonScreenUiState>(PokemonScreenUiState.Loading)
     val uiState = _uiState.asStateFlow()
 
@@ -29,7 +24,7 @@ class PokemonViewModel(private val fetchPokemonUseCase: FetchPokemonUseCase) : V
 
     fun fetchPokemon(query : Int = 0, limit : Int = 20) {
         viewModelScope.launch {
-            fetchPokemonUseCase(query, limit).onSuccess {
+            fetchPokemonUseCase().onSuccess {
                 Log.d("vaibhav", "fetchPokemon: $it")
                 _uiState.value = PokemonScreenUiState.Success(it)
             }
