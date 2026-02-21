@@ -1,43 +1,33 @@
 package com.example.general.presenter
 
 import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import com.example.general.data.ApiService
+import com.example.general.domain.Pokemon
 
-class ItemPagingSource(
-    private val apiService: ApiService
-) : PagingSource<Int, Item>() {
+class PokemonPagingSource(
+    private val apiService: ApiService,
+    private val limit: Int
+) : PagingSource<Int, Pokemon>() {
 
-    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Item> {
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Pokemon> {
+        val offset = params.key ?: 0 // Start at 0 if no key
         return try {
-            // Start paging at offset 0 if key is null
-            val nextOffset = params.key ?: 0
-            val limit = params.loadSize // Usually 2x or 3x page size
-
-            val response = apiService.getItems(nextOffset, limit)
-            val data = response.items
-
-            // Calculate next key based on offset + loaded data size
-            // If API returns null 'next', we are at the end
-            val nextKey = if (data.isEmpty() || response.next == null) {
-                null
-            } else {
-                nextOffset + data.size
-            }
+            val response = apiService.fetchPokemonList(offset = offset, limit = limit)
+            val data = response.results.map { it.toPokemon() }
 
             LoadResult.Page(
                 data = data,
-                prevKey = if (nextOffset == 0) null else nextOffset - limit,
-                nextKey = nextKey
+                prevKey = if (offset == 0) null else offset - limit,
+                nextKey = if (data.isEmpty()) null else offset + limit // Matches "next" structure
             )
         } catch (e: Exception) {
             LoadResult.Error(e)
         }
     }
 
-    override fun getRefreshKey(state: PagingState<Int, Item>): Int? {
-        return state.anchorPosition?.let { anchorPosition ->
-            state.closestPageToPosition(anchorPosition)?.prevKey?.plus(1)
-                ?: state.closestPageToPosition(anchorPosition)?.nextKey?.minus(1)
-        }
-    }
+    override fun getRefreshKey(state: PagingState<Int, Pokemon>): Int? = null
+
 }
+
+
